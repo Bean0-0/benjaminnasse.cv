@@ -4,7 +4,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = new URL('../', import.meta.url);
-const pages = ['public/index.html', 'public/writeups/building-useful-tools.html', 'public/projects/tamu-schedule-helper.html', 'public/projects/kimi-code.html'];
+const pages = ['public/index.html', 'public/writeups/building-useful-tools.html', 'public/projects/tamu-schedule-helper.html', 'public/projects/kimi-code.html', 'public/writeups/balatroap.html', 'public/writeups/krilluminati.html'];
 const html = await readFile(new URL(pages[0], root), 'utf8');
 
 async function resolvePage(pathname) {
@@ -13,7 +13,7 @@ async function resolvePage(pathname) {
   return path.extname(pathname) ? file : `${file}.html`;
 }
 
-test('internal navigation and local assets resolve on all four pages', async () => {
+test('internal navigation and local assets resolve on every page', async () => {
   for (const page of pages) {
     const text = await readFile(new URL(page, root), 'utf8');
     for (const [, link] of text.matchAll(/(?:href|src)="([^"]+)"/g)) {
@@ -32,7 +32,7 @@ test('internal navigation and local assets resolve on all four pages', async () 
 test('public directory contains only intended files', async () => {
   const files = (await readdir(new URL('public/', root))).sort();
   assert.deepEqual(files, ['404.html', '_headers', 'favicon.svg', 'index.html', 'navigation.js', 'projects', 'resume.pdf', 'robots.txt', 'sitemap.xml', 'styles.css', 'theme.js', 'writeups'].sort());
-  assert.deepEqual(await readdir(new URL('public/writeups/', root)), ['building-useful-tools.html']);
+  assert.deepEqual((await readdir(new URL('public/writeups/', root))).sort(), ['balatroap.html', 'building-useful-tools.html', 'krilluminati.html']);
   assert.deepEqual((await readdir(new URL('public/projects/', root))).sort(), ['kimi-code.html', 'tamu-schedule-helper.html']);
   assert.equal((await readFile(new URL('public/resume.pdf', root))).subarray(0, 5).toString(), '%PDF-');
 });
@@ -46,7 +46,7 @@ test('public text and public resume source contain no phone numbers', async () =
 
 test('metadata, accessibility hooks, and honest project attribution exist', async () => {
   assert.match(html, /rel="canonical" href="https:\/\/benjaminnasse\.cv\/"/);
-  assert.match(html, /Contributed to an open-source provider plugin/);
+  assert.match(html, /I fixed a crash in pi/);
   for (const file of pages) {
     const text = await readFile(new URL(file, root), 'utf8');
     assert.match(text, /<html lang="en">/);
@@ -57,20 +57,30 @@ test('metadata, accessibility hooks, and honest project attribution exist', asyn
   }
 });
 
-test('sample note is labeled as demo content and has a Markdown counterpart', async () => {
-  const note = await readFile(new URL(pages[1], root), 'utf8');
-  const markdown = await readFile(new URL('content/writeups/building-useful-tools.md', root), 'utf8');
-  assert.match(html, /Sample writeup/);
-  assert.match(note, /not a published article by Benjamin/);
-  assert.match(note, /name="robots" content="noindex"/);
-  assert.match(markdown, /status: sample/);
-  for (const heading of ['Start with the repeated step', 'Keep the feedback loop short', 'Leave a trail']) {
-    assert.ok(note.includes(heading));
-    assert.ok(markdown.includes(`## ${heading}`));
-  }
-  assert.match(note, /function describeTask/);
-  assert.match(markdown, /function describeTask/);
-});
+for (const file of pages.filter(page => page.startsWith('public/writeups/'))) {
+  const route = file.slice('public'.length, -'.html'.length);
+  test(`${route} matches its Markdown source and is linked from every page`, async () => {
+    const note = await readFile(new URL(file, root), 'utf8');
+    const markdown = await readFile(new URL(`content${route}.md`, root), 'utf8');
+    const sitemap = await readFile(new URL('public/sitemap.xml', root), 'utf8');
+    assert.doesNotMatch(note, /noindex|Sample writeup/);
+    assert.ok(sitemap.includes(`<loc>https://benjaminnasse.cv${route}</loc>`));
+    assert.ok(html.includes(`class="note-row" href="${route}"`));
+    for (const page of pages) {
+      const text = await readFile(new URL(page, root), 'utf8');
+      assert.equal(text.split(`class="file-link" href="${route}"`).length - 1, 2, page);
+    }
+    const article = note.slice(note.indexOf('<h1>'), note.indexOf('</article>'))
+      .replace(/<\/(h1|h2|p|pre)>/g, ' ')
+      .replace(/<[^>]+>/g, '');
+    const prose = markdown.replace(/^#+ |^```.*$|`/gm, '').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+      assert.ok(note.includes(`href="${url}"`), url);
+      return label;
+    });
+    const normalize = text => text.trim().replace(/\s+/g, ' ');
+    assert.equal(normalize(article), normalize(prose));
+  });
+}
 
 test('each page has one active file per responsive explorer and native folders', async () => {
   for (const file of pages) {
@@ -90,7 +100,8 @@ test('project notes preserve real repository destinations and attribution', asyn
   const kimi = await readFile(new URL(pages[3], root), 'utf8');
   assert.match(tamu, /href="https:\/\/github.com\/Bean0-0\/tamu-schedule-helper"/);
   assert.match(kimi, /href="https:\/\/github.com\/Bean0-0\/pi-provider-kimi-code"/);
-  assert.match(kimi, /Contributed to an open-source provider plugin/);
+  assert.match(kimi, /Open-source contribution/);
+  assert.ok(kimi.includes('href="https://github.com/Leechael/pi-provider-kimi-code/commit/94569ab329f827e936bc9bef14841eb64a3dacfc"'));
 });
 
 test('Paper palette and Obsidian default font stacks are used', async () => {

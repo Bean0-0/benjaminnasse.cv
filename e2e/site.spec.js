@@ -14,7 +14,9 @@ async function expectTheme(page, theme, preference) {
 
 const documents = [
   { path: '/', title: 'Benjamin Nasse', filename: 'Overview.md', key: 'overview' },
-  { path: '/writeups/building-useful-tools', title: 'Notes on building useful tools', filename: 'Notes on building useful tools.md', key: 'note' },
+  { path: '/writeups/krilluminati', title: 'Why I built Krilluminati', filename: 'Krilluminati.md', key: 'krilluminati' },
+  { path: '/writeups/balatroap', title: 'Why BalatroAP kept disconnecting', filename: 'BalatroAP.md', key: 'balatroap' },
+  { path: '/writeups/building-useful-tools', title: 'Building TAMU Schedule Helper', filename: 'Building Schedule Helper.md', key: 'note' },
   { path: '/projects/tamu-schedule-helper', title: 'TAMU Schedule Helper', filename: 'TAMU Schedule Helper.md', key: 'project' },
   { path: '/projects/kimi-code', title: 'Kimi Code × pi', filename: 'Kimi Code × pi.md', key: 'kimi' },
 ];
@@ -113,10 +115,8 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(page.locator('.document-name')).toHaveText('TAMU Schedule Helper.md');
     await expect(page.getByRole('link', { name: 'View TAMU Schedule Helper on GitHub' })).toHaveAttribute('href', 'https://github.com/Bean0-0/tamu-schedule-helper');
     tree = await explorer(page, width);
-    await tree.getByRole('link', { name: 'Notes on building useful tools' }).click();
+    await tree.getByRole('link', { name: 'Building Schedule Helper' }).click();
     await expect(page).toHaveURL(/\/writeups\/building-useful-tools$/);
-    await expect(page.locator('.sample-notice')).toContainText('not a published article by Benjamin');
-    await expect(page.getByRole('region', { name: 'Example JavaScript code' })).toContainText('function describeTask');
     tree = await explorer(page, width);
     await tree.getByRole('link', { name: 'Overview', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -142,7 +142,9 @@ test('keyboard skip link, disclosure controls, code focus, and reduced motion', 
   await page.keyboard.press('Enter');
   await expect(summary.locator('..')).toHaveAttribute('open');
   await page.goto('/writeups/building-useful-tools');
-  const code = page.getByRole('region', { name: 'Example JavaScript code' });
+  const code = page.getByRole('region', { name: 'Schedule generator code' });
+  await expect(page.locator('#generator')).toContainText('[object Object]|TEST|101');
+  await expect(code).toContainText('const key = name');
   await code.focus();
   await expect(code).toBeFocused();
   expect(await code.evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
@@ -192,7 +194,7 @@ for (const width of [320, 390, 768, 1440]) {
       expect(await page.evaluate(() => window.document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
       violations.push(...await page.evaluate(() => window.__cspViolations));
-      if (['overview', 'note'].includes(document.key)) {
+      if (document.key === 'overview' || document.path.startsWith('/writeups/')) {
         await page.screenshot({ path: `test-results/obsidian-paper-dark-${document.key}-${width}.png`, fullPage: true });
       }
       if (document.key !== '404') {
