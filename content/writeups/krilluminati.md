@@ -1,6 +1,6 @@
 # Why I built Krilluminati
 
-I’m competitive enough that I wrote an autocomplete for a trivia game. Once I had the data, I wanted to see what other people were guessing.
+I’m competitive and I suck at spelling. So I built autocomplete for a trivia game. Once I had the data, I wanted to see what other people were guessing.
 
 In [Krillion](https://krillion.io/), you get a prompt like “Name a pizza topping.” The more obscure your answer, the more points you get. I built [Krilluminati](https://github.com/Bean0-0/krilluminati) so I could type a few letters, hit Tab to cycle through matching answers, and press Enter when I’d picked one.
 
