@@ -188,8 +188,7 @@ h3 { font-size: 14px; font-weight: 550; line-height: 1.6; }
 .note-row:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
 .entry { margin-top: 16px; }
 .entry-role { display: block; color: var(--secondary); font-size: 12px; margin-top: 2px; }
-.entry p, .club-list { color: var(--secondary); font-size: 13px; line-height: 1.75; margin-top: 6px; }
-.club-list { margin-bottom: 0; padding-left: 18px; }
+.entry p { color: var(--secondary); font-size: 13px; line-height: 1.75; margin-top: 6px; }
 .awards-list { list-style: none; padding: 0; margin: 8px 0 0; }
 .awards-list li { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; font-size: 13px; }
 .awards-list li span:last-child { color: var(--secondary); text-align: right; }
