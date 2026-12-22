@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eeeeee">
   <title>Why I built Krilluminati — Benjamin Nasse</title>
-  <meta name="description" content="Why I wrote an autocomplete for Krillion and what I learned from 693 trivia prompts.">
+  <meta name="description" content="Why I added tab completion to Krillion and how the script remembers what I typed as I cycle through suggestions.">
   <link rel="canonical" href="https://benjaminnasse.cv/writeups/krilluminati">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script src="/theme.js"></script>
@@ -30,27 +30,22 @@
               <h1>Why I built Krilluminati</h1>
               <p class="note-intro">I’m competitive and I suck at spelling. If I’m going to lose at trivia, I’d at least like it to be because I didn’t know the answer.</p>
             </header>
-            <p>In <a href="https://krillion.io/">Krillion</a>, you get a prompt like “Name a pizza topping.” You type in an answer, and the more obscure it is, the more points you get.</p>
-            <p>I built <a href="https://github.com/Bean0-0/krilluminati">Krilluminati</a> so I could type “pep,” hit Tab and let it finish spelling “pepperoni” for me.</p>
-            <p>Then I looked at the answer sheet. Pepperoni was worth 10 points. I could’ve typed “egg” instead of “pep” and picked up 85 points without even hitting Tab.</p>
-            <section id="egg">
-              <h2>What’s an egg worth?</h2>
-              <p>I looked for “egg” in the other prompts and found it under “Name a food you have to shell or crack open before eating.” This time it was worth 10 points.</p>
-              <p>I wondered how often changing the question made that big a difference. Across 693 prompts in the <a href="https://github.com/Bean0-0/krilluminati/blob/f448b0b79d5d8fb1a1a446ac2ba7a4bb2f37ac10/data/puffer-source.json">sample I used</a>, I counted 73 answers that landed in both the 10-point and 85-point groups. I ignored capitalization and counted each answer once.</p>
-              <p>“Air conditioner” was one of them. It’s worth 10 points for “Name a device made to blow air” and 85 for “Name a place people keep or store cash.”</p>
+            <p>In <a href="https://krillion.io/">Krillion</a>, you get a prompt like “Name a pizza topping” and type in your answer. I know pepperoni goes on pizza. I’d rather let Tab figure out where the double p goes.</p>
+            <p>So I wrote <a href="https://github.com/Bean0-0/krilluminati">Krilluminati</a>, a browser script that adds tab completion to the game. I type “pep,” hit Tab to fill in “pepperoni,” then press Enter to submit it.</p>
+            <section id="cycling">
+              <h2>What happens on the second Tab?</h2>
+              <p>Say I’m thinking of chorizo. I type “ch” and hit Tab, but the first suggestion is “cheese.” If I hit Tab again and the script searches for what’s in the box now, I’m stuck on cheese.</p>
+              <p>The trick was to <a href="https://github.com/Bean0-0/krilluminati/blob/f448b0b79d5d8fb1a1a446ac2ba7a4bb2f37ac10/src/helper.user.js.in#L426-L430">remember what I typed</a>. As long as I keep hitting Tab, the script keeps looking for matches to “ch.” If I go past chorizo, Shift+Tab takes me back.</p>
             </section>
-            <section id="counts">
-              <h2>Did more people guess egg or clams?</h2>
-              <p>Back on the pizza question, egg, clams and hot honey were all worth 85 points. The sample gives me ten toppings in that group, but it doesn’t say how many people guessed each one.</p>
-              <p>That matters when two answers start with the same letters. If I type “ch,” should Tab give me “cheese,” “chicken” or “chorizo”? I put the common answers first and gave the rarest match its own spot above the list. When two answers have the same score, I use submission counts to break the tie if I have them.</p>
-              <p>In multiplayer, I count the answers I see the game accept. If I join halfway through a round, I miss the earlier answers. If I reconnect, I might count one twice.</p>
-              <p>So I know exactly what an egg was worth on a pizza. I still don’t know if it beat clams.</p>
-              <p>I used a partial sample from KrillionHQ’s <a href="https://github.com/StruggleYang/krillion-dataset">Krillion Daily Dive Dataset</a> (2026), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+            <section id="editing">
+              <h2>When I start typing again</h2>
+              <p>There’s one wrinkle. The game needs to know when the text changes, so the script sends the same input event the browser sends when I type. My script listens for that event too.</p>
+              <p>I set a flag while Krilluminati fills in a word so it ignores its own edit. If I change “cheese” to “cho” myself, the script picks up where I left off. Now one Tab gets me to chorizo.</p>
             </section>
           </article>
           <footer class="page-footer"><a href="/#writeups">Back to writeups</a></footer>
         </main>
-        <aside class="outline" aria-label="On this page"><p>Outline</p><nav><a href="#egg">What’s an egg worth?</a><a href="#counts">Counting guesses</a></nav></aside>
+        <aside class="outline" aria-label="On this page"><p>Outline</p><nav><a href="#cycling">The second Tab</a><a href="#editing">Typing again</a></nav></aside>
       </div>
     </div>
   </div>
